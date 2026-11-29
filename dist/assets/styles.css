@@ -101,8 +101,8 @@ h3 { font-size: 23px; }
 .pastor-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
 .pastor-card { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
 .pastor-card img { width: 100%; height: 430px; object-fit: cover; object-position: center 18%; filter: saturate(.88); }
-.pastor-card:nth-child(2) img { object-position: center top; }
-.pastor-card:nth-child(3) img { object-position: center 20%; }
+.pastor-card:nth-child(2) img { object-position: 26% center; }
+.pastor-card:nth-child(3) img { object-position: center center; }
 .pastor-card > div { padding: 24px 26px 26px; }
 .pastor-card span { color: #9b671f; font-size: 12px; font-weight: 850; text-transform: uppercase; letter-spacing: .11em; }
 .pastor-card h3 { margin: 10px 0 0; color: var(--navy); }
@@ -124,6 +124,8 @@ h3 { font-size: 23px; }
 .visit-card { background: var(--navy); color: var(--white); }
 .visit-card p { color: rgba(255,255,255,.68); }
 .visit-icon { display: grid; width: 46px; height: 46px; margin-bottom: 40px; place-items: center; border-radius: 50%; background: var(--amber); color: var(--navy); }
+.visit-actions { display: grid; gap: 16px; align-items: start; margin-top: 26px; }
+.visit-actions .button { width: 100%; padding-inline: 18px; text-align: center; }
 
 .ministries { background: var(--white); }
 .ministry-grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
@@ -142,6 +144,9 @@ h3 { font-size: 23px; }
 .sermons { color: var(--white); background: var(--navy); }
 .sermons-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 90px; }
 .sermons-grid > div:last-child p:not(.eyebrow) { max-width: 520px; margin-bottom: 32px; color: rgba(255,255,255,.68); font-size: 18px; }
+.studio-note { max-width: 540px; display: flex; gap: 12px; align-items: flex-start; margin: -8px 0 30px; padding: 16px 18px; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; background: rgba(255,255,255,.06); }
+.studio-note > span { margin-top: 5px; color: var(--amber); font-size: 10px; }
+.sermons-grid .studio-note p { margin: 0; color: rgba(255,255,255,.72); font-size: 14px; line-height: 1.55; }
 .sermon-visual { position: relative; min-height: 500px; display: grid; place-items: center; overflow: hidden; border-radius: var(--radius); background: #071527; }
 .sermon-visual > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .sermon-visual::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(7,21,39,.12), rgba(7,21,39,.72)); }
