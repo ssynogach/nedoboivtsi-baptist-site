@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#10233f">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'none'; upgrade-insecure-requests">
   <link rel="canonical" href="https://nedoboivtsi-baptist.org/">
+  <link rel="preload" href="assets/images/church/hero-church.jpg" as="image" fetchpriority="high">
   <link rel="stylesheet" href="assets/styles.css">
   <link rel="icon" href="assets/images/logo-refined.png" type="image/png">
   <script type="application/ld+json">
@@ -42,6 +43,7 @@
       </button>
       <nav class="site-nav" id="site-nav" aria-label="Основна навігація">
         <a href="#about" data-i18n="navAbout">Про нас</a>
+        <a href="#history" data-i18n="navHistory">Історія</a>
         <a href="#schedule" data-i18n="navSchedule">Розклад</a>
         <a href="#ministries" data-i18n="navMinistries">Служіння</a>
         <a href="#sermons" data-i18n="navSermons">Проповіді</a>
@@ -95,6 +97,49 @@
           <a class="text-link" href="#first-time" data-i18n="aboutLink">Плануєте прийти вперше?</a>
         </div>
       </div>
+      <div class="container intro-gallery" aria-label="Фотографії громади">
+        <figure class="community-photo"><img src="assets/images/church/community.jpg" alt="Громада церкви ЄХБ Недобоївці біля дому молитви" loading="lazy"></figure>
+        <figure class="worship-photo"><img src="assets/images/church/worship.jpg" alt="Богослужіння у домі молитви ЄХБ Недобоївці" loading="lazy"></figure>
+      </div>
+    </section>
+
+    <section class="section history" id="history">
+      <div class="container history-grid">
+        <figure class="history-sign"><img src="assets/images/church/sign.jpg" alt="Табличка церкви ЄХБ села Недобоївці з роком заснування 1925" loading="lazy"></figure>
+        <div class="history-copy">
+          <p class="eyebrow dark" data-i18n="historyEyebrow">Наша історія</p>
+          <p class="history-year">1925</p>
+          <h2 data-i18n="historyTitle">Сто років віри, молитви та служіння</h2>
+          <p data-i18n="historyText">Громада євангельських християн-баптистів у Недобоївцях заснована 1925 року. Її повна історія зберігає свідчення кількох поколінь, розвиток служінь і життя дому молитви.</p>
+          <div class="history-actions">
+            <span class="button button-muted" data-i18n="historyBookSoon">Книга у PDF — готується</span>
+            <span class="history-note" data-i18n="historyVideoSoon">Історичні відео з YouTube буде додано тут.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section pastors" id="pastors">
+      <div class="container">
+        <div class="section-heading">
+          <div><p class="eyebrow dark" data-i18n="pastorsEyebrow">Служителі церкви</p><h2 data-i18n="pastorsTitle">Пастори громади</h2></div>
+          <p data-i18n="pastorsIntro">Разом звершують духовну опіку, проповідують Боже Слово та служать громаді.</p>
+        </div>
+        <div class="pastor-grid">
+          <article class="pastor-card featured">
+            <img src="assets/images/church/pastor-hutsul.jpg" alt="Головний пастор Гуцул Іван Андрійович" loading="lazy">
+            <div><span data-i18n="seniorPastor">Головний пастор</span><h3>Гуцул Іван Андрійович</h3></div>
+          </article>
+          <article class="pastor-card">
+            <img src="assets/images/church/pastor-burdeinyi.jpg" alt="Пастор Бурдейний Іван Васильович" loading="lazy">
+            <div><span data-i18n="pastorRole">Пастор</span><h3>Бурдейний Іван Васильович</h3></div>
+          </article>
+          <article class="pastor-card">
+            <img src="assets/images/church/pastor-shliakhta.jpg" alt="Пастор Шляхта Михайло Андрійович" loading="lazy">
+            <div><span data-i18n="pastorRole">Пастор</span><h3>Шляхта Михайло Андрійович</h3></div>
+          </article>
+        </div>
+      </div>
     </section>
 
     <section class="section schedule-section" id="schedule">
@@ -134,12 +179,12 @@
           <div><p class="eyebrow dark" data-i18n="ministriesEyebrow">Разом у служінні</p><h2 data-i18n="ministriesTitle">Життя церкви протягом тижня</h2></div>
         </div>
         <div class="ministry-grid">
-          <article><span>01</span><h3 data-i18n="minChildren">Дитяче служіння</h3><p data-i18n="minChildrenText">Недільна школа та дитячий хор.</p></article>
-          <article><span>02</span><h3 data-i18n="minYouth">Молодіжне служіння</h3><p data-i18n="minYouthText">Спілкування, навчання, розбір Слова та хор.</p></article>
+          <article class="photo-ministry"><img src="assets/images/church/children.jpg" alt="Дитячий хор церкви ЄХБ Недобоївці" loading="lazy"><span>01</span><h3 data-i18n="minChildren">Дитяче служіння</h3><p data-i18n="minChildrenText">Недільна школа та дитячий хор.</p></article>
+          <article class="photo-ministry"><img src="assets/images/church/youth.jpg" alt="Молодіжний хор церкви ЄХБ Недобоївці" loading="lazy"><span>02</span><h3 data-i18n="minYouth">Молодіжне служіння</h3><p data-i18n="minYouthText">Спілкування, навчання, розбір Слова та хор.</p></article>
           <article><span>03</span><h3 data-i18n="minFamily">Сімейне служіння</h3><p data-i18n="minFamilyText">Зустрічі для сімей і сімейний хор.</p></article>
           <article><span>04</span><h3 data-i18n="minPreachers">Навчання проповідників</h3><p data-i18n="minPreachersText">Підготовка та духовне зростання служителів.</p></article>
           <article><span>05</span><h3 data-i18n="minMedia">Аудіо та медіа</h3><p data-i18n="minMediaText">Онлайн-трансляції та збереження проповідей.</p></article>
-          <article><span>06</span><h3 data-i18n="minChoir">Основний хор</h3><p data-i18n="minChoirText">Музичне служіння під час богослужінь.</p></article>
+          <article class="photo-ministry"><img src="assets/images/church/choir.jpg" alt="Основний хор церкви ЄХБ Недобоївці" loading="lazy"><span>06</span><h3 data-i18n="minChoir">Основний хор</h3><p data-i18n="minChoirText">Музичне служіння під час богослужінь.</p></article>
           <article class="wide"><span>07</span><h3 data-i18n="minMercy">Служіння милосердя</h3><p data-i18n="minMercyText">Відвідуємо літніх і хворих людей, притулки та дитячі будинки.</p></article>
           <article class="history"><span>Історія</span><h3 data-i18n="minOrchestra">Духовий оркестр</h3><p data-i18n="minOrchestraText">Важлива частина історії громади до 2022 року.</p></article>
         </div>
@@ -149,6 +194,7 @@
     <section class="section sermons" id="sermons">
       <div class="container sermons-grid">
         <div class="sermon-visual">
+          <img src="assets/images/church/worship.jpg" alt="Богослужіння у домі молитви" loading="lazy">
           <div class="play-mark" aria-hidden="true">▶</div>
           <span data-i18n="sermonVisual">Проповіді та прямі трансляції</span>
         </div>

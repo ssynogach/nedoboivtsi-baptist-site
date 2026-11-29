@@ -13,5 +13,6 @@ Static bilingual church website prepared for OpenAI Sites.
 
 - Ukrainian primary content: drafted.
 - English overview and donation information: drafted.
-- Real church photography and pastor details: awaiting the supplied ZIP archive.
+- Real church photography and the three pastor profiles: integrated from the 2026-11-29 photo archive.
+- Full church-history PDF, short verified history text, and historical YouTube links: awaiting source material.
 - Prayer requests currently open a prefilled email and are not stored on the website.
