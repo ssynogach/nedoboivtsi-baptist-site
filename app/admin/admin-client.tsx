@@ -54,6 +54,11 @@ type AuditEntry = {
   createdAt: string;
 };
 
+type MediaItem = {
+  url: string;
+  label: string;
+};
+
 type DashboardData = {
   session: AdminSession;
   content: ContentItem[];
@@ -145,6 +150,8 @@ export default function AdminClient({ initialSession }: { initialSession: AdminS
   const [error, setError] = useState("");
   const [editing, setEditing] = useState<ContentDraft | null>(null);
   const [saving, setSaving] = useState(false);
+  const [mediaItems, setMediaItems] = useState<MediaItem[]>([]);
+  const [mediaLoading, setMediaLoading] = useState(false);
   const [userForm, setUserForm] = useState({ name: "", email: "", role: "pastor", active: true });
 
   const load = useCallback(async () => {
@@ -188,7 +195,22 @@ export default function AdminClient({ initialSession }: { initialSession: AdminS
     admins: data?.users.filter((item) => item.active).length ?? 0,
   }), [data]);
 
+  async function loadMediaLibrary() {
+    setMediaLoading(true);
+    try {
+      const response = await fetch("/api/admin/upload", { cache: "no-store" });
+      const payload = (await response.json()) as { error?: string; items?: MediaItem[] };
+      if (!response.ok) throw new Error(payload.error || "Не вдалося завантажити фототеку.");
+      setMediaItems(payload.items || []);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Не вдалося завантажити фототеку.");
+    } finally {
+      setMediaLoading(false);
+    }
+  }
+
   function editItem(item?: ContentItem) {
+    void loadMediaLibrary();
     if (!item) {
       setEditing({ ...emptyItem });
       return;
@@ -247,9 +269,11 @@ export default function AdminClient({ initialSession }: { initialSession: AdminS
       const form = new FormData();
       form.set("file", file);
       const response = await fetch("/api/admin/upload", { method: "POST", body: form });
-      const payload = (await response.json()) as { error?: string; url?: string };
+      const payload = (await response.json()) as { error?: string; item?: MediaItem };
       if (!response.ok) throw new Error(payload.error || "Не вдалося завантажити зображення.");
-      setEditing((current) => current ? { ...current, imageUrl: payload.url || "" } : current);
+      if (!payload.item) throw new Error("Сховище не повернуло адресу зображення.");
+      setEditing((current) => current ? { ...current, imageUrl: payload.item!.url } : current);
+      setMediaItems((current) => [payload.item!, ...current.filter((item) => item.url !== payload.item!.url)]);
       setNotice("Зображення завантажено. Збережіть матеріал.");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Не вдалося завантажити зображення.");
@@ -394,8 +418,28 @@ export default function AdminClient({ initialSession }: { initialSession: AdminS
               <label><span>Яке звичайне служіння замінює</span><select value={editing.replacesSlot} onChange={(e) => setEditing({ ...editing, replacesSlot: e.target.value })}><option value="">Не замінює</option><option value="thursday">Четвергове</option><option value="saturday">Суботнє</option><option value="sunday_morning">Недільне ранкове</option><option value="sunday_evening">Недільне вечірнє</option></select></label>
             </> : null}
             <div className="form-two"><label><span>Показувати від</span><input type="datetime-local" value={editing.publishFrom} onChange={(e) => setEditing({ ...editing, publishFrom: e.target.value })} /></label><label><span>Приховати після</span><input type="datetime-local" value={editing.publishUntil} onChange={(e) => setEditing({ ...editing, publishUntil: e.target.value })} /></label></div>
-            <label><span>Посилання на YouTube</span><input type="url" value={editing.youtubeUrl} onChange={(e) => setEditing({ ...editing, youtubeUrl: e.target.value })} /></label>
-            <label><span>Зображення</span><input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(e) => e.target.files?.[0] && void uploadImage(e.target.files[0])} />{editing.imageUrl ? <small>Завантажено: {editing.imageUrl}</small> : null}</label>
+            <label><span>Посилання на YouTube</span><input type="url" value={editing.youtubeUrl} onChange={(e) => setEditing({ ...editing, youtubeUrl: e.target.value })} /><small>Посилання можна додати або змінити й після початку події.</small></label>
+            <fieldset className="media-library">
+              <legend>Зображення для заставки</legend>
+              <p>Оберіть фотографію з фототеки або завантажте нову з комп’ютера.</p>
+              {mediaLoading ? <div className="media-loading">Завантажуємо фототеку…</div> : (
+                <div className="media-grid">
+                  {mediaItems.map((item) => (
+                    <button type="button" key={item.url} className={editing.imageUrl === item.url ? "selected" : ""} onClick={() => setEditing({ ...editing, imageUrl: item.url })} aria-pressed={editing.imageUrl === item.url}>
+                      <img src={item.url} alt="" loading="lazy" />
+                      <span>{item.label}</span>
+                      {editing.imageUrl === item.url ? <strong>Обрано</strong> : null}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className="media-actions">
+                <input className="visually-hidden" id="event-cover-upload" type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(event) => event.target.files?.[0] && void uploadImage(event.target.files[0])} />
+                <label className="admin-upload-button" htmlFor="event-cover-upload">Завантажити з комп’ютера</label>
+                {editing.imageUrl ? <button type="button" className="remove-image" onClick={() => setEditing({ ...editing, imageUrl: "" })}>Прибрати заставку</button> : null}
+              </div>
+              {editing.imageUrl ? <div className="selected-image-preview"><img src={editing.imageUrl} alt="Обрана заставка" /><span>Це зображення буде показано на картці події.</span></div> : null}
+            </fieldset>
             <label className="admin-check"><input type="checkbox" checked={editing.pinned} onChange={(e) => setEditing({ ...editing, pinned: e.target.checked })} /><span>Закріпити як найважливіше</span></label>
             <div className="modal-actions"><button type="button" className="admin-button secondary" onClick={() => setEditing(null)}>Скасувати</button><button className="admin-button primary" disabled={saving} type="submit">{saving ? "Зберігаємо…" : "Зберегти"}</button></div>
           </form>

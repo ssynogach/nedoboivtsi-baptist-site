@@ -3,6 +3,17 @@ import { getAdminSession, requirePermission } from "@/lib/auth";
 
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 
+const builtInImages = [
+  { url: "/assets/images/church/hero-church.jpg", label: "Будівля церкви" },
+  { url: "/assets/images/church/community.jpg", label: "Громада" },
+  { url: "/assets/images/church/worship.jpg", label: "Богослужіння" },
+  { url: "/assets/images/church/choir.jpg", label: "Основний хор" },
+  { url: "/assets/images/church/youth.jpg", label: "Молодь" },
+  { url: "/assets/images/church/children.jpg", label: "Дитяче служіння" },
+  { url: "/assets/images/church/pastors-group.jpg", label: "Пастори" },
+  { url: "/assets/images/church/sign.jpg", label: "Церковна табличка" },
+];
+
 function extension(type: string) {
   return ({
     "image/jpeg": "jpg",
@@ -10,6 +21,31 @@ function extension(type: string) {
     "image/webp": "webp",
     "image/avif": "avif",
   } as Record<string, string>)[type] || "bin";
+}
+
+export async function GET(request: Request) {
+  const session = await getAdminSession(request.headers);
+  if (!requirePermission(session, "content")) {
+    return Response.json({ error: "Недостатньо прав." }, { status: 403 });
+  }
+
+  const uploaded = env.BUCKET
+    ? await env.BUCKET.list({ prefix: "events/", limit: 100 })
+    : { objects: [] };
+
+  const uploadedImages = uploaded.objects
+    .sort((left, right) => right.uploaded.getTime() - left.uploaded.getTime())
+    .map((object) => ({
+      url: `/media/${object.key}`,
+      label: `Завантажено ${new Intl.DateTimeFormat("uk-UA", {
+        timeZone: "Europe/Kyiv",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+      }).format(object.uploaded)}`,
+    }));
+
+  return Response.json({ items: [...uploadedImages, ...builtInImages] });
 }
 
 export async function POST(request: Request) {
@@ -39,5 +75,11 @@ export async function POST(request: Request) {
     customMetadata: { uploadedBy: session!.email },
   });
 
-  return Response.json({ ok: true, url: `/media/${key}` }, { status: 201 });
+  return Response.json({
+    ok: true,
+    item: {
+      url: `/media/${key}`,
+      label: "Щойно завантажено",
+    },
+  }, { status: 201 });
 }
