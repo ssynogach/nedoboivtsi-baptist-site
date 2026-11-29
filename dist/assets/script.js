@@ -1,0 +1,81 @@
+(() => {
+  'use strict';
+
+  const translations = {
+    en: {
+      brandSub: 'House of prayer', navAbout: 'About', navSchedule: 'Schedule', navMinistries: 'Ministries', navSermons: 'Sermons', navPrayer: 'Prayer', navDonate: 'Give',
+      heroEyebrow: 'Evangelical Baptist Church', heroTitle: 'A place of faith, fellowship and service', heroLead: 'Join us as we learn about God, grow through His Word and care for one another.', heroSchedule: 'Service times', heroWatch: 'Watch online', addressShort: '16-A Kyivska St, Nedoboivtsi', heroMark: 'You are welcome',
+      stripSunday: 'Every Sunday', stripMorning: 'morning service', stripWinter: 'Winter time', stripSundayEvening: 'Sunday evening', stripOnline: 'Online', stripBroadcasts: 'live broadcasts',
+      aboutEyebrow: 'Our community', aboutTitle: 'A church where everyone can hear God’s Word', aboutText: 'We are an Evangelical Baptist community in Nedoboivtsi. We worship together, teach children and young people, support families and serve people who need care.', aboutLink: 'Visiting for the first time?',
+      scheduleEyebrow: 'Worship services', scheduleTitle: 'Weekly schedule', scheduleNote: 'Evening service times change between winter and summer schedules.', winterCurrent: 'Winter schedule · current', summerSchedule: 'Summer schedule', thursday: 'Thursday', saturday: 'Saturday', sundayMorning: 'Sunday morning', sundayEvening: 'Sunday evening',
+      visitTitle: 'Is this your first visit?', visitText: 'Come a little early. We will help you find your way and show you where the children’s ministry meets.', visitLink: 'Find us',
+      ministriesEyebrow: 'Serving together', ministriesTitle: 'Church life throughout the week', minChildren: 'Children’s ministry', minChildrenText: 'Sunday school and children’s choir.', minYouth: 'Youth ministry', minYouthText: 'Fellowship, study, Bible discussion and choir.', minFamily: 'Family ministry', minFamilyText: 'Family meetings and family choir.', minPreachers: 'Preacher training', minPreachersText: 'Preparation and spiritual growth for ministers.', minMedia: 'Audio and media', minMediaText: 'Live broadcasts and a sermon archive.', minChoir: 'Main choir', minChoirText: 'Music ministry during worship services.', minMercy: 'Mercy ministry', minMercyText: 'Visiting older and sick people, shelters and children’s homes.', minOrchestra: 'Brass orchestra', minOrchestraText: 'An important part of our church history until 2022.',
+      sermonVisual: 'Sermons and live broadcasts', sermonsEyebrow: 'Watch online', sermonsTitle: 'God’s Word for those who are far away, too', sermonsText: 'The church YouTube channel carries live services and an archive of sermons.', sermonsButton: 'Open YouTube channel',
+      prayerEyebrow: 'Prayer support', prayerTitle: 'We are ready to pray with you', prayerText: 'Your message is not stored on this website. The button opens your email app with a message addressed to the church.', formName: 'Your name (optional)', formRequest: 'Prayer request', formConfidential: 'Please keep this confidential', formSubmit: 'Prepare email',
+      donateEyebrow: 'Support the ministry', donateTitle: 'Voluntary giving', donateIntro: 'Donations support the church’s statutory ministry. This website does not receive or store bank-card details.', bankUkraine: 'Ukrainian hryvnia', bankEuro: 'Euro', bankDollar: 'US dollar', churchCard: 'PrivatBank church card', copy: 'Copy', donationQuestions: 'Donation questions:', fullBankDetails: 'Full international bank details',
+      contactEyebrow: 'Visit us', contactTitle: 'We would be glad to meet you', contactAddressLabel: 'Address', addressFull: '16-A Kyivska St, Nedoboivtsi, Chernivtsi region, Ukraine', mapTitle: 'Open directions', mapSubtitle: 'Google Maps',
+      footerSub: 'Serving God and people', footerRights: 'Nedoboivtsi Baptist Church', backTop: 'Back to top'
+    }
+  };
+
+  const defaultText = new Map();
+  document.querySelectorAll('[data-i18n]').forEach((node) => defaultText.set(node, node.textContent));
+  let language = 'uk';
+
+  function setLanguage(next) {
+    language = next;
+    document.documentElement.lang = next;
+    document.querySelectorAll('[data-i18n]').forEach((node) => {
+      const key = node.dataset.i18n;
+      node.textContent = next === 'en' ? (translations.en[key] || defaultText.get(node)) : defaultText.get(node);
+    });
+    const toggle = document.querySelector('[data-lang-toggle]');
+    toggle.textContent = next === 'en' ? 'UA' : 'EN';
+    document.title = next === 'en' ? 'Nedoboivtsi Baptist Church' : 'Церква ЄХБ села Недобоївці';
+  }
+
+  document.querySelector('[data-lang-toggle]').addEventListener('click', () => setLanguage(language === 'uk' ? 'en' : 'uk'));
+
+  const menuButton = document.querySelector('.menu-toggle');
+  const nav = document.querySelector('.site-nav');
+  menuButton.addEventListener('click', () => {
+    const open = nav.classList.toggle('open');
+    menuButton.setAttribute('aria-expanded', String(open));
+    document.body.classList.toggle('menu-open', open);
+  });
+  nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+    nav.classList.remove('open');
+    menuButton.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('menu-open');
+  }));
+
+  document.querySelectorAll('[data-copy]').forEach((button) => {
+    button.addEventListener('click', async () => {
+      const original = language === 'en' ? 'Copy' : 'Копіювати';
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy);
+        button.textContent = language === 'en' ? 'Copied' : 'Скопійовано';
+      } catch {
+        button.textContent = language === 'en' ? 'Select manually' : 'Скопіюйте вручну';
+      }
+      window.setTimeout(() => { button.textContent = original; }, 1800);
+    });
+  });
+
+  document.querySelector('#prayer-form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const name = String(data.get('name') || '').trim();
+    const request = String(data.get('request') || '').trim();
+    const confidential = data.get('confidential') === 'on';
+    const subject = language === 'en' ? 'Prayer request' : 'Молитовне прохання';
+    const body = language === 'en'
+      ? `Name: ${name || 'Not provided'}\nConfidential: ${confidential ? 'Yes' : 'No'}\n\nPrayer request:\n${request}`
+      : `Ім’я: ${name || 'Не вказано'}\nКонфіденційно: ${confidential ? 'Так' : 'Ні'}\n\nМолитовне прохання:\n${request}`;
+    const status = event.currentTarget.querySelector('.form-status');
+    status.textContent = language === 'en' ? 'Opening your email application…' : 'Відкриваємо поштовий застосунок…';
+    window.location.href = `mailto:exb.nedoboivtci@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+
+  document.querySelector('#year').textContent = new Date().getFullYear();
+})();
