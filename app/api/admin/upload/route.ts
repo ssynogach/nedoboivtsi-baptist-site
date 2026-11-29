@@ -4,6 +4,11 @@ import { getAdminSession, requirePermission } from "@/lib/auth";
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 
 const builtInImages = [
+  { url: "/assets/images/events/rizdvyane-bohosluzhinnia.jpg", label: "Різдвяне богослужіння" },
+  { url: "/assets/images/events/velykodnie-bohosluzhinnia.jpg", label: "Великоднє богослужіння" },
+  { url: "/assets/images/events/sviato-zhnyv.jpg", label: "Свято жнив" },
+  { url: "/assets/images/events/vodne-khreshchennia.jpg", label: "Водне хрещення" },
+  { url: "/assets/images/events/novorichne-bohosluzhinnia.jpg", label: "Новорічне богослужіння" },
   { url: "/assets/images/church/hero-church.jpg", label: "Будівля церкви" },
   { url: "/assets/images/church/community.jpg", label: "Громада" },
   { url: "/assets/images/church/worship.jpg", label: "Богослужіння" },
