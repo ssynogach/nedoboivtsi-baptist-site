@@ -143,6 +143,8 @@
       </div>
     </section>
 
+    <!-- PUBLIC_UPDATES -->
+
     <section class="section schedule-section" id="schedule">
       <div class="container">
         <div class="section-heading">
@@ -217,13 +219,17 @@
         <div>
           <p class="eyebrow dark" data-i18n="prayerEyebrow">Молитовна підтримка</p>
           <h2 data-i18n="prayerTitle">Ми готові молитися разом із вами</h2>
-          <p data-i18n="prayerText">Повідомлення не зберігається на сайті. Після натискання відкриється ваш поштовий застосунок із підготовленим листом на адресу церкви.</p>
+          <p data-i18n="prayerText">Надішліть прохання — воно буде збережене конфіденційно та надіслане на церковну електронну адресу.</p>
         </div>
-        <form class="prayer-form" id="prayer-form">
+        <form class="prayer-form" id="prayer-form" method="post" action="/api/prayer">
           <label><span data-i18n="formName">Ваше ім’я (необов’язково)</span><input name="name" autocomplete="name"></label>
-          <label><span data-i18n="formRequest">Молитовне прохання</span><textarea name="request" rows="5" required></textarea></label>
+          <label><span>Ваш контакт (необов’язково)</span><input name="contact" autocomplete="email" placeholder="Email або телефон"></label>
+          <label><span data-i18n="formRequest">Молитовне прохання</span><textarea name="message" rows="5" minlength="10" maxlength="5000" required></textarea></label>
           <label class="checkbox"><input type="checkbox" name="confidential"><span data-i18n="formConfidential">Прошу зберегти конфіденційність</span></label>
-          <button class="button button-dark" type="submit" data-i18n="formSubmit">Підготувати лист</button>
+          <label class="checkbox"><input type="checkbox" name="consent" required><span>Погоджуюся на обробку цього повідомлення для молитовного служіння</span></label>
+          <label class="honeypot" aria-hidden="true">Не заповнюйте це поле<input name="website" tabindex="-1" autocomplete="off"></label>
+          <!-- TURNSTILE -->
+          <button class="button button-dark" type="submit" data-i18n="formSubmit">Надіслати прохання</button>
           <p class="form-status" role="status" aria-live="polite"></p>
         </form>
       </div>
@@ -292,6 +298,5 @@
     </div>
   </footer>
 
-  <script src="assets/script.js" defer></script>
 </body>
 </html>

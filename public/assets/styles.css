@@ -164,6 +164,23 @@ h3 { font-size: 23px; }
 .checkbox { display: flex; gap: 10px; align-items: flex-start; color: var(--muted); }
 .checkbox input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--navy); }
 .form-status { min-height: 24px; margin: 0; color: var(--muted); font-size: 14px; }
+.prayer-form button:disabled { cursor: wait; opacity: .62; }
+.honeypot { position: absolute !important; left: -10000px !important; width: 1px !important; height: 1px !important; overflow: hidden !important; }
+
+.updates { background: #f4f7fb; }
+.updates-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.update-card { overflow: hidden; border: 1px solid #dce4ef; border-radius: var(--radius); background: var(--white); box-shadow: 0 18px 48px rgba(16,35,63,.06); }
+.update-card.featured { border-color: rgba(215,155,74,.72); box-shadow: 0 22px 58px rgba(150,95,24,.12); }
+.update-card > img { width: 100%; height: 220px; object-fit: cover; }
+.update-card-body { display: grid; gap: 12px; padding: 26px; }
+.update-card-body h3, .update-card-body p, .update-card-body small { margin: 0; }
+.update-card-body h3 { color: var(--navy); font-family: Georgia, serif; font-size: 27px; line-height: 1.12; }
+.update-card-body p { color: var(--muted); line-height: 1.65; }
+.update-card-body small { display: block; color: var(--muted); line-height: 1.5; }
+.update-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: #6f7784; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em; }
+.update-meta > span { color: #a76821; }
+.replacement-note { padding: 10px 12px; border-radius: 10px; background: #fff4e3; color: #7d4c16 !important; font-weight: 750; }
+.updates-empty { grid-column: 1 / -1; padding: 34px; border: 1px dashed #b9c7d9; border-radius: var(--radius); color: var(--muted); text-align: center; }
 
 .donate { background: var(--paper); }
 .donation-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
@@ -207,6 +224,7 @@ address a { color: var(--white); text-underline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
 
 @media (max-width: 980px) {
+  .updates-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site-nav { position: fixed; inset: 0; z-index: -1; display: grid; align-content: center; gap: 24px; padding: 90px 32px; background: rgba(7,22,42,.98); opacity: 0; pointer-events: none; transition: opacity .2s; }
   .site-nav a { font-family: Georgia, serif; font-size: 34px; font-weight: 500; }
   .site-nav.open { z-index: 30; opacity: 1; pointer-events: auto; }
@@ -247,6 +265,7 @@ address a { color: var(--white); text-underline-offset: 4px; }
   .history-sign { height: 420px; }
   .pastor-card img { height: 440px; }
   .schedule-grid, .donation-grid { grid-template-columns: 1fr; }
+  .updates-grid { grid-template-columns: 1fr; }
   .visit-card { grid-column: auto; }
   .ministry-grid { grid-template-columns: 1fr; }
   .ministry-grid article.wide { grid-column: auto; }

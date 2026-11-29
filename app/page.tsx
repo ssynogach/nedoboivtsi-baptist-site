@@ -1,0 +1,35 @@
+import legacyDocument from "@/content/legacy-index.html?raw";
+import { getPublicContent, renderPublicUpdates } from "@/lib/content";
+import { env } from "cloudflare:workers";
+
+export const dynamic = "force-dynamic";
+
+function extractBody(document: string) {
+  const match = document.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+  return (match?.[1] ?? document).replace(/<script\s+src=["']assets\/script\.js["']\s+defer><\/script>/i, "");
+}
+
+export default async function Home() {
+  const items = await getPublicContent();
+  const turnstileKey = env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "";
+  const updates = renderPublicUpdates(items);
+  const content = extractBody(legacyDocument)
+    .replace("<!-- PUBLIC_UPDATES -->", updates)
+    .replace(
+      "<!-- TURNSTILE -->",
+      turnstileKey
+        ? `<div class="cf-turnstile" data-sitekey="${turnstileKey.replaceAll('"', "&quot;")}"></div>`
+        : "",
+    );
+
+  return (
+    <>
+      {/* The legacy public design is intentionally isolated in its own stylesheet. */}
+      {/* eslint-disable-next-line @next/next/no-css-tags */}
+      <link rel="stylesheet" href="/assets/styles.css" />
+      <div className="public-site" dangerouslySetInnerHTML={{ __html: content }} />
+      {turnstileKey ? <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer /> : null}
+      <script src="/assets/script.js" defer />
+    </>
+  );
+}

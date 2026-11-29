@@ -13,7 +13,7 @@
       visitTitle: 'Is this your first visit?', visitText: 'Call before you arrive. Someone will meet you, help you find your way and help you find a comfortable seat in the hall.', visitCall: 'Call: +38 066 573 97 33', visitLink: 'Open directions',
       ministriesEyebrow: 'Serving together', ministriesTitle: 'Church life throughout the week', minChildren: 'Children’s ministry', minChildrenText: 'Sunday school and children’s choir.', minYouth: 'Youth ministry', minYouthText: 'Fellowship, study, Bible discussion and choir.', minFamily: 'Family ministry', minFamilyText: 'Family meetings and family choir.', minPreachers: 'Preacher training', minPreachersText: 'Preparation and spiritual growth for ministers.', minMedia: 'Audio and media', minMediaText: 'Live broadcasts and a sermon archive.', minChoir: 'Main choir', minChoirText: 'Music ministry during worship services.', minMercy: 'Mercy ministry', minMercyText: 'Visiting older and sick people, shelters and children’s homes.', minOrchestra: 'Brass orchestra', minOrchestraText: 'An important part of our church history until 2022.',
       sermonVisual: 'Sermons and live broadcasts', sermonsEyebrow: 'Watch online', sermonsTitle: 'God’s Word for those who are far away, too', sermonsText: 'The church YouTube channel carries live services and an archive of sermons.', studioText: 'We are completing a new media studio. More information and a dedicated link will be added soon.', sermonsButton: 'Open YouTube channel',
-      prayerEyebrow: 'Prayer support', prayerTitle: 'We are ready to pray with you', prayerText: 'Your message is not stored on this website. The button opens your email app with a message addressed to the church.', formName: 'Your name (optional)', formRequest: 'Prayer request', formConfidential: 'Please keep this confidential', formSubmit: 'Prepare email',
+      prayerEyebrow: 'Prayer support', prayerTitle: 'We are ready to pray with you', prayerText: 'Send a request and it will be stored confidentially and delivered to the church email address.', formName: 'Your name (optional)', formRequest: 'Prayer request', formConfidential: 'Please keep this confidential', formSubmit: 'Send request',
       donateEyebrow: 'Support the ministry', donateTitle: 'Voluntary giving', donateIntro: 'Donations support the church’s statutory ministry. This website does not receive or store bank-card details.', bankUkraine: 'Ukrainian hryvnia', bankEuro: 'Euro', bankDollar: 'US dollar', churchCard: 'PrivatBank church card', copy: 'Copy', donationQuestions: 'Donation questions:', fullBankDetails: 'Full international bank details',
       contactEyebrow: 'Visit us', contactTitle: 'We would be glad to meet you', contactAddressLabel: 'Address', addressFull: '16-A Kyivska St, Nedoboivtsi, Chernivtsi region, Ukraine', mapTitle: 'Open directions', mapSubtitle: 'Google Maps',
       footerSub: 'Serving God and people', footerRights: 'Nedoboivtsi Baptist Church', backTop: 'Back to top'
@@ -36,16 +36,17 @@
     document.title = next === 'en' ? 'Nedoboivtsi Baptist Church' : 'Церква ЄХБ села Недобоївці';
   }
 
-  document.querySelector('[data-lang-toggle]').addEventListener('click', () => setLanguage(language === 'uk' ? 'en' : 'uk'));
+  const languageToggle = document.querySelector('[data-lang-toggle]');
+  if (languageToggle) languageToggle.addEventListener('click', () => setLanguage(language === 'uk' ? 'en' : 'uk'));
 
   const menuButton = document.querySelector('.menu-toggle');
   const nav = document.querySelector('.site-nav');
-  menuButton.addEventListener('click', () => {
+  if (menuButton && nav) menuButton.addEventListener('click', () => {
     const open = nav.classList.toggle('open');
     menuButton.setAttribute('aria-expanded', String(open));
     document.body.classList.toggle('menu-open', open);
   });
-  nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+  if (menuButton && nav) nav.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
     nav.classList.remove('open');
     menuButton.setAttribute('aria-expanded', 'false');
     document.body.classList.remove('menu-open');
@@ -64,20 +65,33 @@
     });
   });
 
-  document.querySelector('#prayer-form').addEventListener('submit', (event) => {
+  const prayerForm = document.querySelector('#prayer-form');
+  if (prayerForm) prayerForm.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
-    const name = String(data.get('name') || '').trim();
-    const request = String(data.get('request') || '').trim();
-    const confidential = data.get('confidential') === 'on';
-    const subject = language === 'en' ? 'Prayer request' : 'Молитовне прохання';
-    const body = language === 'en'
-      ? `Name: ${name || 'Not provided'}\nConfidential: ${confidential ? 'Yes' : 'No'}\n\nPrayer request:\n${request}`
-      : `Ім’я: ${name || 'Не вказано'}\nКонфіденційно: ${confidential ? 'Так' : 'Ні'}\n\nМолитовне прохання:\n${request}`;
+    const form = event.currentTarget;
+    const data = new FormData(form);
     const status = event.currentTarget.querySelector('.form-status');
-    status.textContent = language === 'en' ? 'Opening your email application…' : 'Відкриваємо поштовий застосунок…';
-    window.location.href = `mailto:exb.nedoboivtci@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const submit = form.querySelector('button[type="submit"]');
+    status.textContent = language === 'en' ? 'Sending…' : 'Надсилаємо…';
+    submit.disabled = true;
+    try {
+      const response = await fetch('/api/prayer', { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+      const payload = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(payload.error || 'Request failed');
+      status.textContent = language === 'en'
+        ? 'Thank you. Your request has been received.'
+        : 'Дякуємо. Ваше молитовне прохання отримано.';
+      form.reset();
+      if (window.turnstile) window.turnstile.reset();
+    } catch {
+      status.textContent = language === 'en'
+        ? 'Could not send the request. Please try again or email the church.'
+        : 'Не вдалося надіслати. Спробуйте ще раз або напишіть на церковну пошту.';
+    } finally {
+      submit.disabled = false;
+    }
   });
 
-  document.querySelector('#year').textContent = new Date().getFullYear();
+  const year = document.querySelector('#year');
+  if (year) year.textContent = new Date().getFullYear();
 })();
