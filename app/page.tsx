@@ -9,12 +9,24 @@ function extractBody(document: string) {
   return (match?.[1] ?? document).replace(/<script\s+src=["']assets\/script\.js["']\s+defer><\/script>/i, "");
 }
 
+function composeHome(document: string, updates: string) {
+  const schedulePattern = /\s*<section class="section schedule-section" id="schedule">[\s\S]*?<\/section>/;
+  const schedule = document.match(schedulePattern)?.[0]?.trim() ?? "";
+  const withoutOriginalPlacement = document
+    .replace(schedulePattern, "")
+    .replace("<!-- PUBLIC_UPDATES -->", "");
+
+  return withoutOriginalPlacement.replace(
+    '<section class="history history-preview" id="history">',
+    `${schedule}\n\n    ${updates}\n\n    <section class="history history-preview" id="history">`,
+  );
+}
+
 export default async function Home() {
   const items = await getPublicContent();
   const turnstileKey = env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.trim() ?? "";
   const updates = renderPublicUpdates(items);
-  const content = extractBody(legacyDocument)
-    .replace("<!-- PUBLIC_UPDATES -->", updates)
+  const content = composeHome(extractBody(legacyDocument), updates)
     .replace(
       "<!-- TURNSTILE -->",
       turnstileKey
