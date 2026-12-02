@@ -3,6 +3,7 @@
 
   const translations = {
     en: {
+      homeReturn: 'Back to home',
       brandSub: 'House of prayer', navAbout: 'About', navHistory: 'History', navSchedule: 'Schedule', navMinistries: 'Ministries', navSermons: 'Sermons', navPrayer: 'Prayer', navDonate: 'Give',
       heroEyebrow: 'Evangelical Baptist Church', heroTitle: 'A place of faith, fellowship and service', heroLead: 'Join us as we learn about God, grow through His Word and care for one another.', heroFirst: 'I am visiting for the first time', heroSchedule: 'Service times', heroWatch: 'Watch online', addressShort: '16-A Kyivska St, Nedoboivtsi', heroMark: 'You are welcome',
       stripSunday: 'Every Sunday', stripMorning: 'morning service', stripWinter: 'Winter time', stripSundayEvening: 'Sunday evening', stripOnline: 'Online', stripBroadcasts: 'live broadcasts',
