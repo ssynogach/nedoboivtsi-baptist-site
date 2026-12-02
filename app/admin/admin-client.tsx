@@ -388,7 +388,7 @@ export default function AdminClient({ initialSession }: { initialSession: AdminS
               </form>
             </section>
             <section className="admin-panel">
-              <div className="admin-panel-heading"><div><h2>Адміністратори</h2><p>Усі активні адміністратори бачать молитовні прохання.</p></div></div>
+              <div className="admin-panel-heading"><div><h2>Адміністратори</h2><p>Молитовні прохання доступні власникам, пасторам і відповідальним за молитву. Редактори працюють лише з подіями та новинами.</p></div></div>
               <div className="user-list">
                 {data.users.map((user) => <article key={user.id}><div><strong>{user.name || user.email}</strong><span>{user.email}</span></div><div><span className="role-badge">{user.role}</span>{user.email !== session.email ? <button className="danger-link" onClick={() => window.confirm("Забрати доступ у цієї людини?") && void quickAction({ action: "admin.delete", id: user.id }, "Доступ видалено.")}>Забрати доступ</button> : <small>Це ви</small>}</div></article>)}
               </div>

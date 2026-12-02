@@ -1,5 +1,7 @@
 import { env } from "cloudflare:workers";
 import { getAdminSession, requirePermission } from "@/lib/auth";
+import { BODY_LIMITS, matchesImageType, readForm, requestErrorResponse, requireSameOrigin } from "@/lib/request-security.mjs";
+import { rateLimitResponse, reserveRateLimit } from "@/lib/rate-limit";
 
 const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif"]);
 
@@ -34,6 +36,8 @@ export async function GET(request: Request) {
     return Response.json({ error: "Недостатньо прав." }, { status: 403 });
   }
 
+  if (!(await reserveRateLimit("upload.read", session!.email, 60, 60))) return rateLimitResponse(60);
+
   const uploaded = env.BUCKET
     ? await env.BUCKET.list({ prefix: "events/", limit: 100 })
     : { objects: [] };
@@ -54,6 +58,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  try {
+  requireSameOrigin(request);
   const session = await getAdminSession(request.headers);
   if (!requirePermission(session, "content")) {
     return Response.json({ error: "Недостатньо прав." }, { status: 403 });
@@ -62,7 +68,8 @@ export async function POST(request: Request) {
     return Response.json({ error: "Сховище зображень ще не підключене." }, { status: 503 });
   }
 
-  const form = await request.formData();
+  if (!(await reserveRateLimit("upload.write", session!.email, 20, 3600))) return rateLimitResponse(3600);
+  const form = await readForm(request, BODY_LIMITS.upload);
   const file = form.get("file");
   if (!(file instanceof File)) {
     return Response.json({ error: "Оберіть файл." }, { status: 400 });
@@ -70,8 +77,11 @@ export async function POST(request: Request) {
   if (!allowedTypes.has(file.type)) {
     return Response.json({ error: "Підтримуються JPEG, PNG, WebP та AVIF." }, { status: 400 });
   }
-  if (file.size > 5 * 1024 * 1024) {
+  if (!file.size || file.size > 5 * 1024 * 1024) {
     return Response.json({ error: "Файл має бути не більшим за 5 МБ." }, { status: 400 });
+  }
+  if (!matchesImageType(new Uint8Array(await file.slice(0, 256).arrayBuffer()), file.type)) {
+    return Response.json({ error: "Файл не відповідає заявленому формату зображення." }, { status: 400 });
   }
 
   const key = `events/${new Date().getUTCFullYear()}/${crypto.randomUUID()}.${extension(file.type)}`;
@@ -87,4 +97,7 @@ export async function POST(request: Request) {
       label: "Щойно завантажено",
     },
   }, { status: 201 });
+  } catch (error) {
+    return requestErrorResponse(error);
+  }
 }

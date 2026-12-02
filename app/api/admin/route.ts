@@ -2,8 +2,10 @@ import { and, desc, eq, ne } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { admins, auditLog, contentItems, prayerRequests } from "@/db/schema";
-import { getAdminSession, requirePermission } from "@/lib/auth";
+import { getAdminSession, isConfiguredOwner, requirePermission } from "@/lib/auth";
 import { archiveExpiredEvents } from "@/lib/content";
+import { BODY_LIMITS, readJson, requestErrorResponse, requireSameOrigin } from "@/lib/request-security.mjs";
+import { cleanupRateLimits, rateLimitResponse, reserveRateLimit } from "@/lib/rate-limit";
 
 const contentSchema = z.object({
   id: z.string().uuid().optional(),
@@ -57,7 +59,11 @@ export async function GET(request: Request) {
   const session = await getAdminSession(request.headers);
   if (!session) return Response.json({ error: "Потрібна авторизація." }, { status: 401 });
 
+  if (!(await reserveRateLimit("admin.read", session.email, 120, 60))) return rateLimitResponse(60);
+
   await archiveExpiredEvents();
+  // Retain short-lived abuse counters for at most two days; only trusted admin reads maintain them.
+  await cleanupRateLimits();
   const db = getDb();
   const [content, prayers, users, audit] = await Promise.all([
     db.select().from(contentItems).orderBy(desc(contentItems.pinned), desc(contentItems.startsAt), desc(contentItems.createdAt)),
@@ -80,7 +86,9 @@ export async function POST(request: Request) {
   if (!session) return Response.json({ error: "Потрібна авторизація." }, { status: 401 });
 
   try {
-    const payload = (await request.json()) as Record<string, unknown>;
+    requireSameOrigin(request);
+    if (!(await reserveRateLimit("admin.write", session.email, 30, 60))) return rateLimitResponse(60);
+    const payload = z.record(z.string(), z.unknown()).parse(await readJson(request, BODY_LIMITS.admin));
     const action = String(payload.action || "");
     const db = getDb();
     const now = new Date().toISOString();
@@ -165,6 +173,14 @@ export async function POST(request: Request) {
       const role = roleSchema.parse(payload.role);
       const active = z.boolean().parse(payload.active ?? true);
       const existing = await db.select().from(admins).where(eq(admins.email, email)).limit(1);
+      if ((email === session.email || isConfiguredOwner(email)) && (role !== "owner" || !active)) {
+        return Response.json({ error: "Не можна вимкнути або понизити власний активний доступ." }, { status: 400 });
+      }
+      if (existing[0]?.role === "owner" && (role !== "owner" || !active)) {
+        const others = await db.select({ id: admins.id }).from(admins)
+          .where(and(eq(admins.role, "owner"), eq(admins.active, true), ne(admins.id, existing[0].id))).limit(1);
+        if (!others.length) return Response.json({ error: "Потрібен щонайменше один активний власник." }, { status: 400 });
+      }
       const id = existing[0]?.id || crypto.randomUUID();
       await db
         .insert(admins)
@@ -179,7 +195,7 @@ export async function POST(request: Request) {
       const id = z.string().uuid().parse(payload.id);
       const [target] = await db.select().from(admins).where(eq(admins.id, id)).limit(1);
       if (!target) return Response.json({ error: "Користувача не знайдено." }, { status: 404 });
-      if (target.email === session.email) {
+      if (target.email === session.email || isConfiguredOwner(target.email)) {
         return Response.json({ error: "Не можна видалити власний активний доступ." }, { status: 400 });
       }
       if (target.role === "owner") {
@@ -202,6 +218,6 @@ export async function POST(request: Request) {
     if (error instanceof z.ZodError) {
       return Response.json({ error: "Перевірте заповнені поля.", issues: error.issues }, { status: 400 });
     }
-    return Response.json({ error: error instanceof Error ? error.message : "Не вдалося виконати дію." }, { status: 500 });
+    return requestErrorResponse(error);
   }
 }

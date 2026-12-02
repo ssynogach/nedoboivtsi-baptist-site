@@ -1,11 +1,12 @@
 # Nedoboivtsi Baptist Church website
 
-Static bilingual church website prepared for OpenAI Sites.
+Bilingual church website with a protected admin panel, events, prayer requests and image uploads, hosted as a Cloudflare Worker through Sites.
 
 ## Project structure
 
-- `dist/` — deployable website.
-- `dist/assets/images/` — optimized website images.
+- `app/`, `lib/`, `worker/` — pages, server behavior and security controls.
+- `public/assets/` — public styles, scripts and optimized images.
+- `dist/` — generated deployment output.
 - `source-assets/originals/` — original source materials; do not overwrite.
 - `.openai/hosting.json` — Sites project binding.
 
@@ -14,5 +15,9 @@ Static bilingual church website prepared for OpenAI Sites.
 - Ukrainian primary content: drafted.
 - English overview and donation information: drafted.
 - Real church photography and the three pastor profiles: integrated from the 2026-11-29 photo archive.
-- Full church-history PDF, short verified history text, and historical YouTube links: awaiting source material.
-- Prayer requests currently open a prefilled email and are not stored on the website.
+- Church history and historical YouTube links: available at `/history`. Complete downloadable book: awaiting the full source file.
+- Prayer requests are stored privately in D1. Email delivery requires runtime email configuration.
+
+## Security checks
+
+See [SECURITY.md](SECURITY.md) for safeguards, test commands and the remaining production configuration. Run `npm run test:security`, `npm run build`, then `npm run test:security:integration` before releasing security changes.

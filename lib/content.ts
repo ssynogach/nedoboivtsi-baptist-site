@@ -14,7 +14,6 @@ export async function archiveExpiredEvents() {
 }
 
 export async function getPublicContent() {
-  await archiveExpiredEvents();
   const now = new Date().toISOString();
   const db = getDb();
   return db
@@ -23,6 +22,7 @@ export async function getPublicContent() {
     .where(
       and(
         eq(contentItems.status, "published"),
+        or(eq(contentItems.kind, "news"), isNull(contentItems.endsAt), gte(contentItems.endsAt, now)),
         or(isNull(contentItems.publishFrom), lte(contentItems.publishFrom, now)),
         or(isNull(contentItems.publishUntil), gte(contentItems.publishUntil, now)),
       ),

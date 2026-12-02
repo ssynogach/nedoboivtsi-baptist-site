@@ -1,9 +1,9 @@
 import { env } from "cloudflare:workers";
-import { and, count, eq, gte, lt } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { getDb } from "@/db";
-import { prayerRequests, submissionLimits } from "@/db/schema";
-
-const MAX_REQUESTS_PER_HOUR = 5;
+import { prayerRequests } from "@/db/schema";
+import { BODY_LIMITS, readForm, requestErrorResponse, requireSameOrigin } from "@/lib/request-security.mjs";
+import { rateLimitResponse, reserveRateLimit } from "@/lib/rate-limit";
 
 function clean(value: FormDataEntryValue | null, max: number) {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
@@ -19,14 +19,6 @@ function escapeHtml(value: string) {
     .replaceAll("\n", "<br>");
 }
 
-async function fingerprint(request: Request) {
-  const ip = request.headers.get("cf-connecting-ip") || "unknown";
-  const salt = env.PRAYER_RATE_SALT || "nedoboivtsi-prayer-rate-v1";
-  const bytes = new TextEncoder().encode(`${salt}:${ip}`);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
 async function verifyTurnstile(token: string, request: Request) {
   if (!env.TURNSTILE_SECRET_KEY) return true;
   if (!token) return false;
@@ -39,9 +31,11 @@ async function verifyTurnstile(token: string, request: Request) {
       response: token,
       remoteip: request.headers.get("cf-connecting-ip") || "",
     }),
+    signal: AbortSignal.timeout(5000),
   });
-  const result = (await response.json()) as { success?: boolean };
-  return result.success === true;
+  if (!response.ok) return false;
+  const result = (await response.json()) as { success?: boolean; hostname?: string; action?: string };
+  return result.success === true && result.hostname === new URL(request.url).hostname && result.action === "prayer";
 }
 
 async function sendNotification(input: {
@@ -74,6 +68,7 @@ async function sendNotification(input: {
         <p><strong>Текст:</strong><br>${escapeHtml(input.message)}</p>
         <p><small>Номер у базі: ${input.id}</small></p>`,
     }),
+    signal: AbortSignal.timeout(8000),
   });
 
   if (!response.ok) {
@@ -85,7 +80,10 @@ async function sendNotification(input: {
 
 export async function POST(request: Request) {
   try {
-    const form = await request.formData();
+    requireSameOrigin(request);
+    const ip = request.headers.get("cf-connecting-ip") || "unknown";
+    if (!(await reserveRateLimit("prayer.attempt", ip, 20, 3600))) return rateLimitResponse(3600);
+    const form = await readForm(request, BODY_LIMITS.prayer);
     if (clean(form.get("website"), 200)) {
       return Response.json({ ok: true }, { status: 201 });
     }
@@ -107,25 +105,11 @@ export async function POST(request: Request) {
       return Response.json({ error: "Не вдалося пройти перевірку безпеки." }, { status: 400 });
     }
 
+    if (!(await reserveRateLimit("prayer.accepted", ip, 5, 3600))) return rateLimitResponse(3600);
     const db = getDb();
-    const key = await fingerprint(request);
-    const hourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const twoDaysAgo = new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString();
-    const [{ value }] = await db
-      .select({ value: count() })
-      .from(submissionLimits)
-      .where(and(eq(submissionLimits.fingerprint, key), gte(submissionLimits.createdAt, hourAgo)));
-
-    if (value >= MAX_REQUESTS_PER_HOUR) {
-      return Response.json({ error: "Забагато повідомлень. Спробуйте трохи пізніше." }, { status: 429 });
-    }
 
     const id = crypto.randomUUID();
-    await db.batch([
-      db.insert(submissionLimits).values({ id: crypto.randomUUID(), fingerprint: key }),
-      db.delete(submissionLimits).where(lt(submissionLimits.createdAt, twoDaysAgo)),
-      db.insert(prayerRequests).values({ id, name, contact, message, confidential, consent }),
-    ]);
+    await db.insert(prayerRequests).values({ id, name, contact, message, confidential, consent });
 
     let notification: Awaited<ReturnType<typeof sendNotification>>;
     try {
@@ -147,7 +131,7 @@ export async function POST(request: Request) {
       .where(eq(prayerRequests.id, id));
 
     return Response.json({ ok: true }, { status: 201 });
-  } catch {
-    return Response.json({ error: "Не вдалося зберегти прохання. Спробуйте пізніше." }, { status: 500 });
+  } catch (error) {
+    return requestErrorResponse(error);
   }
 }

@@ -30,7 +30,7 @@ export default async function Home() {
     .replace(
       "<!-- TURNSTILE -->",
       turnstileKey
-        ? `<div class="cf-turnstile" data-sitekey="${turnstileKey.replaceAll('"', "&quot;")}"></div>`
+        ? `<div class="cf-turnstile" data-action="prayer" data-sitekey="${turnstileKey.replaceAll('"', "&quot;")}"></div>`
         : "",
     );
 

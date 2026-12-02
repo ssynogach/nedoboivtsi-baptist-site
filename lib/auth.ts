@@ -18,20 +18,29 @@ export type AdminSession = {
 };
 
 const OWNER_EMAIL = "sashatopcik333@gmail.com";
+const accessKeySets = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
 
 function normalizeEmail(value: string | null | undefined) {
   return (value ?? "").trim().toLowerCase();
+}
+
+export function isConfiguredOwner(email: string) {
+  return normalizeEmail(email) === normalizeEmail(env.OWNER_EMAIL || OWNER_EMAIL);
 }
 
 async function cloudflareAccessEmail(requestHeaders: Headers) {
   const token = requestHeaders.get("cf-access-jwt-assertion");
   const teamDomain = env.CF_ACCESS_TEAM_DOMAIN?.trim();
   const audience = env.CF_ACCESS_AUD?.trim();
-  if (!token || !teamDomain || !audience) return null;
+  if (!token || !teamDomain || !audience || !/^[a-z0-9-]+$/i.test(teamDomain)) return null;
 
   const issuer = `https://${teamDomain}.cloudflareaccess.com`;
-  const jwks = createRemoteJWKSet(new URL(`${issuer}/cdn-cgi/access/certs`));
-  const { payload } = await jwtVerify(token, jwks, { issuer, audience });
+  let jwks = accessKeySets.get(issuer);
+  if (!jwks) {
+    jwks = createRemoteJWKSet(new URL(`${issuer}/cdn-cgi/access/certs`));
+    accessKeySets.set(issuer, jwks);
+  }
+  const { payload } = await jwtVerify(token, jwks, { issuer, audience, algorithms: ["RS256"], requiredClaims: ["exp", "iat", "sub", "email"] });
   return normalizeEmail(typeof payload.email === "string" ? payload.email : null);
 }
 
@@ -47,7 +56,7 @@ async function authenticatedEmail(requestHeaders: Headers) {
   const sitesEmail = normalizeEmail(requestHeaders.get("oai-authenticated-user-email"));
   if (sitesEmail) return sitesEmail;
 
-  if (process.env.NODE_ENV !== "production") {
+  if (process.env.NODE_ENV !== "production" && env.AUTH_MODE === "preview") {
     return normalizeEmail(env.OWNER_EMAIL || OWNER_EMAIL);
   }
 
@@ -63,7 +72,7 @@ function toSession(row: typeof admins.$inferSelect): AdminSession {
     role: row.role,
     canManageContent,
     canManageAdmins: row.role === "owner",
-    canViewPrayer: true,
+    canViewPrayer: row.role === "owner" || row.role === "pastor" || row.role === "prayer",
   };
 }
 
@@ -73,8 +82,7 @@ export async function getAdminSession(requestHeaders: Headers): Promise<AdminSes
 
   const db = getDb();
   let [row] = await db.select().from(admins).where(eq(admins.email, email)).limit(1);
-  const configuredOwner = normalizeEmail(env.OWNER_EMAIL || OWNER_EMAIL);
-  if (!row && email === configuredOwner) {
+  if (!row && isConfiguredOwner(email)) {
     const id = crypto.randomUUID();
     await db.insert(admins).values({
       id,
