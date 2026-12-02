@@ -1,0 +1,98 @@
+/* Added content uses the existing Variant A type, colors and geometry. */
+.home-mission { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-block: 66px 34px; padding-top: 38px; border-top: 1px solid var(--line); }
+.home-mission h3 { max-width: 500px; font-family: Georgia, serif; font-size: clamp(25px, 3vw, 36px); font-weight: 500; line-height: 1.25; }
+.home-mission > div > p:not(.eyebrow) { margin: 0 0 18px; color: var(--muted); font-size: 1rem; line-height: 1.75; }
+.church-scripture { margin: 26px 0; padding: 8px 0 8px 24px; border-left: 2px solid var(--amber); color: #546175; }
+.church-scripture p { margin: 0 0 10px; font-family: Georgia, "Times New Roman", serif; font-size: 1.125rem; line-height: 1.65; }
+.church-scripture cite { display: block; color: #81531b; font: 700 .875rem/1.5 ui-sans-serif, system-ui, sans-serif; }
+.home-scripture { max-width: 950px; margin-block: 42px 0; }
+.ministry-scripture { max-width: 620px; margin-bottom: 0; }
+.ministry-scripture p { font-size: 1rem; }
+.history-scripture { padding-block: 20px; }
+.next-step-preview { color: #fff; background: #10233f; }
+.next-step-preview-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 96px; align-items: center; }
+.next-step-preview-grid h2 { font-size: clamp(38px, 4.5vw, 60px); }
+.next-step-preview-grid p:not(.eyebrow) { max-width: 670px; margin-bottom: 30px; color: #c3ccd8; font-size: 1.0625rem; line-height: 1.7; }
+.next-step-paths { display: grid; gap: 12px; }
+.next-step-paths a { min-height: 56px; padding: 15px 20px; border: 1px solid #6c7c94; border-radius: 12px; background: #ffffff08; color: #fff; text-decoration: none; font-size: 1rem; font-weight: 650; }
+.church-footer-links { display: flex; flex-wrap: wrap; justify-content: end; gap: 10px 16px; }
+.church-footer-links a { color: #fff; text-underline-offset: 4px; }
+.church-info-site .site-footer { padding-bottom: 110px; }
+.info-hero { padding: 165px 0 76px; color: #fff; background: linear-gradient(125deg, #071526, #142c4c); }
+.info-hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 70px; align-items: center; }
+.info-hero h1 { font-size: clamp(44px, 5.2vw, 70px); }
+.info-hero-lead { margin-bottom: 28px; max-width: 720px; color: #c6cfdb; font-size: 1.125rem; line-height: 1.75; }
+.info-hero-grid > img { width: 100%; height: 380px; object-fit: cover; border-radius: 22px; }
+.info-two-column { display: grid; grid-template-columns: .9fr 1.1fr; gap: 90px; align-items: start; }
+.info-two-column h2 { font-size: clamp(34px, 4vw, 50px); line-height: 1.15; }
+.info-prose { min-width: 0; font-size: 1.0625rem; line-height: 1.8; }
+.info-prose > p { margin: 0 0 22px; color: var(--muted); }
+.info-related-link { display: block; margin-top: 20px; }
+.info-mission, .info-conversation, .info-close { color: #fff; background: var(--navy); }
+.info-mission .info-prose > p, .info-conversation .info-prose > p, .info-conversation .info-two-column > div > p:not(.eyebrow), .info-close > .container > p:not(.eyebrow) { color: #c4cedc; }
+.info-mission .church-scripture, .info-conversation .church-scripture { color: #e3e7ed; }
+.info-mission .church-scripture cite, .info-conversation .church-scripture cite { color: var(--amber-light); }
+.mission-motto { line-height: 1.25; }
+.belief-list { display: grid; gap: 12px; margin: 36px 0; }
+.belief-list details { border: 1px solid #c9d3e0; border-radius: 14px; background: #fff; overflow: hidden; }
+.belief-list summary { padding: 21px 25px; cursor: pointer; color: var(--navy); }
+.belief-list summary h3 { display: inline; margin: 0; font-size: 1.125rem; line-height: 1.5; letter-spacing: 0; }
+.belief-list details[open] summary { background: #f2f5f9; }
+.belief-list details > p { max-width: 78ch; margin: 0; padding: 22px 25px 26px; font-size: 1rem; line-height: 1.8; color: #4c5b70; }
+.info-legal, .info-family { background: var(--paper); }
+.legal-list { margin: 30px 0 0; }
+.legal-list > div { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 28px; padding: 22px 0; border-top: 1px solid #c7d1df; }
+.legal-list dt { color: var(--navy); font-weight: 750; }
+.legal-list dd { margin: 0; color: #4f5e73; line-height: 1.7; overflow-wrap: anywhere; }
+.info-close > .container { max-width: 800px; text-align: center; }
+.info-close h2 { font-size: clamp(36px, 4vw, 52px); }
+.info-language-note { margin-block: 26px 0; padding: 18px 22px; border: 1px solid #d5bd96; border-radius: 12px; color: #654419; background: #fff8ed; }
+.info-language-note[hidden] { display: none; }
+.step-topics { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 38px; }
+.step-topics a { padding: 11px 17px; border: 1px solid #bcc9da; border-radius: 999px; color: var(--navy); text-decoration: none; font-size: .9375rem; font-weight: 700; }
+.faith-step-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.faith-step { min-width: 0; padding: 34px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; scroll-margin-top: 28px; }
+.faith-step h2 { font-size: 2rem; line-height: 1.2; }
+.faith-step > p { color: #536176; line-height: 1.8; }
+.faith-step .church-scripture p { font-size: 1rem; }
+.step-welcome { max-width: 850px; margin: 38px auto 0; text-align: center; color: #56647a; font-size: 1.125rem; line-height: 1.8; }
+.pastor-contact { margin-block: 26px; display: flex; flex-wrap: wrap; gap: 14px; }
+.pastor-contact .button { min-height: 54px; padding-block: 12px; line-height: 1.5; text-align: center; }
+.pastor-contact p { width: 100%; margin: 4px 0 0; font-size: 1rem; color: #c4cedc; }
+.pastor-contact a:not(.button) { color: #fff; text-underline-offset: 4px; }
+.button-outline { border: 1px solid #8190a7; color: #fff; background: transparent; }
+.info-conversation .confidential-note { margin-top: 26px; padding-top: 22px; border-top: 1px solid #6c7b91; font-size: .9375rem; }
+.info-conversation .text-link { color: var(--amber-light); }
+/* Keep the existing mobile menu's closed links out of keyboard order. */
+@media (min-width: 981px) { .public-site:not(.history-site):not(.church-info-site) .site-nav { gap: 17px; } }
+@media (max-width: 980px) {
+  .site-nav { visibility: hidden; }
+  .site-nav.open { visibility: visible; overflow-y: auto; overscroll-behavior: contain; }
+  .public-site:not(.history-site):not(.church-info-site) .site-nav.open { gap: 12px; }
+  .public-site:not(.history-site):not(.church-info-site) .site-nav a { font-size: 28px; }
+  .home-mission, .info-two-column { gap: 44px; }
+  .next-step-preview-grid { gap: 50px; }
+  .info-hero-grid { gap: 35px; }
+  .info-hero-grid > img { height: 330px; }
+  .faith-step { padding: 26px; }
+}
+@media (max-width: 760px) {
+  .home-mission, .info-two-column, .next-step-preview-grid, .info-hero-grid, .faith-step-grid { grid-template-columns: 1fr; gap: 30px; }
+  .home-mission { margin-top: 44px; padding-top: 28px; }
+  .home-mission h3 { font-size: 1.8rem; }
+  .church-scripture { padding-left: 18px; }
+  .church-scripture p { font-size: 1rem; }
+  .info-hero { padding: 140px 0 55px; }
+  .info-hero h1 { font-size: 2.8rem; }
+  .info-hero-lead { font-size: 1rem; }
+  .info-hero-grid > img { height: 260px; }
+  .legal-list > div { grid-template-columns: 1fr; gap: 10px; }
+  .faith-step h2 { font-size: 1.7rem; }
+  .pastor-contact .button { width: 100%; }
+  .church-footer-links { justify-content: start; }
+  .info-close > .container { width: calc(100% - 40px); }
+}
+@media (hover: hover) {
+  .next-step-paths a:hover { background: #ffffff15; border-color: var(--amber); }
+  .step-topics a:hover { background: #edf2f8; }
+}

@@ -43,6 +43,7 @@
       </button>
       <nav class="site-nav" id="site-nav" aria-label="Основна навігація">
         <a href="#about" data-i18n="navAbout">Про нас</a>
+        <a href="/next-step" data-i18n="navNextStep">Крок до Бога</a>
         <a href="/history" data-i18n="navHistory">Історія</a>
         <a href="#schedule" data-i18n="navSchedule">Розклад</a>
         <a href="#ministries" data-i18n="navMinistries">Служіння</a>
@@ -101,6 +102,7 @@
           </a>
         </div>
       </div>
+      <!-- HOME_MISSION -->
       <div class="container intro-gallery" aria-label="Фотографії громади">
         <figure class="community-photo"><img src="assets/images/church/community.jpg" alt="Громада церкви ЄХБ Недобоївці біля дому молитви" loading="lazy"></figure>
         <figure class="worship-photo"><img src="assets/images/church/worship.jpg" alt="Богослужіння у домі молитви ЄХБ Недобоївці" loading="lazy"></figure>
@@ -283,9 +285,10 @@
           <article><span>04</span><h3 data-i18n="minPreachers">Навчання проповідників</h3><p data-i18n="minPreachersText">Підготовка та духовне зростання служителів.</p></article>
           <article><span>05</span><h3 data-i18n="minMedia">Аудіо та медіа</h3><p data-i18n="minMediaText">Онлайн-трансляції та збереження проповідей.</p></article>
           <article class="photo-ministry"><img src="assets/images/church/choir.jpg" alt="Основний хор церкви ЄХБ Недобоївці" loading="lazy"><span>06</span><h3 data-i18n="minChoir">Основний хор</h3><p data-i18n="minChoirText">Музичне служіння під час богослужінь.</p></article>
-          <article class="wide"><span>07</span><h3 data-i18n="minMercy">Служіння милосердя</h3><p data-i18n="minMercyText">Відвідуємо літніх і хворих людей, притулки та дитячі будинки.</p></article>
+          <article class="wide"><span>07</span><h3 data-i18n="minMercy">Служіння милосердя</h3><p data-i18n="minMercyText">Відвідуємо літніх і хворих людей, притулки та дитячі будинки.</p><!-- MERCY_SCRIPTURE --></article>
           <article class="history"><span>Історія</span><h3 data-i18n="minOrchestra">Духовий оркестр</h3><p data-i18n="minOrchestraText">Важлива частина історії громади до 2022 року.</p></article>
         </div>
+        <!-- MINISTRY_SCRIPTURE -->
       </div>
     </section>
 
@@ -306,12 +309,14 @@
       </div>
     </section>
 
+    <!-- NEXT_STEP_PREVIEW -->
     <section class="section prayer" id="prayer">
       <div class="container prayer-grid">
         <div>
           <p class="eyebrow dark" data-i18n="prayerEyebrow">Молитовна підтримка</p>
           <h2 data-i18n="prayerTitle">Ми готові молитися разом із вами</h2>
-          <p data-i18n="prayerText">Надішліть прохання — воно буде збережене конфіденційно та надіслане на церковну електронну адресу.</p>
+          <p data-i18n="prayerText">Надішліть прохання — служителі церкви зможуть підтримати вас у молитві.</p>
+          <!-- PRAYER_SCRIPTURE -->
         </div>
         <form class="prayer-form" id="prayer-form" method="post" action="/api/prayer">
           <label><span data-i18n="formName">Ваше ім’я (необов’язково)</span><input name="name" autocomplete="name"></label>
@@ -386,7 +391,7 @@
     <div class="container footer-grid">
       <div class="brand footer-brand"><img src="assets/images/logo-refined.png" width="52" height="52" alt=""><span><strong>ЄХБ Недобоївці</strong><small data-i18n="footerSub">Служимо Богові та людям</small></span></div>
       <p>© <span id="year"></span> <span data-i18n="footerRights">Церква ЄХБ села Недобоївці</span></p>
-      <a href="#top" data-i18n="backTop">На початок</a>
+      <div class="church-footer-links"><a href="/about">Про церкву</a><a href="/about#legal">Юридична інформація</a><a href="/next-step">Ваш крок до Бога</a><a href="#top" data-i18n="backTop">На початок</a></div>
     </div>
   </footer>
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import legacyDocument from "@/content/legacy-index.html?raw";
+import { scriptureHtml } from "@/lib/pastor-content";
 
 /* eslint-disable @next/next/no-img-element, @next/next/no-html-link-for-pages */
 
@@ -21,7 +22,8 @@ function extractHistory(document: string) {
       'href="/history" data-i18n="historyBookLink">Вся історія церкви',
       'href="#history-chronicle">Перейти до хронології',
     )
-    .replace('href="/history#history-videos"', 'href="#history-videos"');
+    .replace('href="/history#history-videos"', 'href="#history-videos"')
+    .replace('<div class="history-chronicle"', `<div class="container history-scripture">${scriptureHtml("Історія церкви")}</div><div class="history-chronicle"`);
 }
 
 export default function HistoryPage() {
@@ -31,6 +33,8 @@ export default function HistoryPage() {
     <>
       {/* eslint-disable-next-line @next/next/no-css-tags */}
       <link rel="stylesheet" href="/assets/styles.css" />
+      {/* eslint-disable-next-line @next/next/no-css-tags */}
+      <link rel="stylesheet" href="/assets/church-info.css" />
       <div className="public-site history-site">
         <a className="skip-link" href="#history">Перейти до історії</a>
         <header className="site-header" id="top">
